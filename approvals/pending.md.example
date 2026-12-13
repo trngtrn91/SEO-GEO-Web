@@ -1,0 +1,20 @@
+# Pending Approval
+
+## Task
+<Concise name of the [NON-TRIVIAL] task and target spec (`docs/specs/<name>.md`).>
+
+## Done
+- <Exact changes implemented and files touched.>
+- **Blast Radius & Rollback:** <What could break in live ops and how to revert safely.>
+
+## Assumed
+- <Unverified assumptions, open questions, or environment dependencies.>
+
+## Proof
+- `<command run>` -> <Exact observed result (tests, typechecks/lints, dry-run/runtime artifacts).>
+
+## Suggested Direction
+- <Recommended next action if approved (e.g., merge/deploy/send).>
+
+## Reply
+Reply with `APPROVE` to proceed with the gated action above, or `CHANGE: <specific instructions>` to revise before acting.

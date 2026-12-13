@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "brand_slug": "demo-client",
+  "brand_name": "Demo Client",
+  "domain": "https://example.com",
+  "target_region": "VN",
+  "primary_language": "vi-VN",
+  "currency_default": "VND",
+  "cms": "wordpress",
+  "author_placeholder": "[Founder / Editorial Lead \u2014 Name Pending]",
+  "knowledge_dir": "memory/knowledge/demo-client",
+  "raw_dir": "memory/raw/demo-client",
+  "verified_facts_path": "memory/knowledge/demo-client/verified-facts.md",
+  "brand_voice_path": "memory/knowledge/demo-client/brand-voice.md",
+  "created_at": "2026-12-13T05:43:56Z"
+}

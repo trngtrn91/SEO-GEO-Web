@@ -1,0 +1,27 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+*credentials*.json
+
+# Temporary & runtime artifacts
+.tmp/
+*.tmp
+*.bak
+*.patch
+*.orig
+*.lock
+*.log
+
+# Python / Node / OS
+__pycache__/
+*.py[cod]
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
