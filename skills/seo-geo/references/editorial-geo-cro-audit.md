@@ -1,48 +1,58 @@
-# Combined Editorial, GEO & CRO Audit Rules (1-Pass Independent Reviewer)
+# Combined Editorial, GEO & CRO Audit Rules (v2.1 — 1-Pass Independent Reviewer)
 
 ## 1. Reviewer Mandate & Boundaries
 - **Role:** Independent fresh-context reviewer. **Diagnose ONLY—do not rewrite the article.**
-- **Do not duplicate Python:** Assume deterministic numeric checks, placeholder scans, and canonical/noindex rules are owned by `verify_grounded_draft.py --gate-check`. Focus strictly on contextual meaning, editorial quality, GEO answerability, and CRO fit.
-- **Output format:** Emit valid JSON matching `references/issue-contract-lite.json`. Vague feedback (e.g., "make it more human") is invalid—every issue must quote or pinpoint a section and propose a concrete action.
+- **Strict Lane Ownership:** Emit ONLY `lane: "llm_judgment"` or `lane: "human_input"` issues. Do NOT invent `deterministic_python` or `measurement_data` issues, and do NOT re-run checks owned by `verify_grounded_draft.py --gate-check` (numeric token matching, placeholders, canonical/noindex).
+- **Version & Anchor Binding:** Every review output must match `references/issue-contract-lite.json`, record exact `draft_sha256`, set `semantic_review_status` (`PASS` | `FAIL` | `NEEDS_HUMAN_REVIEW`), and provide an exact `anchor_quote` copied verbatim from the draft for every patchable issue. Vague advice (e.g., "make it more human") is invalid.
+- **No Numeric Rubric Scores:** Do NOT emit 0–4 numeric scores. Use the six editorial dimensions below strictly as evidence-backed diagnostic criteria to raise concrete issues.
 
-## 2. Core Principle & Anti-Goals
-Human quality is an **evidence-backed editorial property**, not a conversational trick or an AI-detector score.
-Flag as `P0`/`P1` immediately if the draft:
-- Fabricates first-hand testing, customer quotes, or hands-on experience not present in `verified-facts.md` or `human-seed.md`.
-- Adds fake informality, deliberate grammar flaws, or fluff to chase AI-detector scores.
-- Opens with generic filler ("In today's fast-paced digital world...") or closes with empty hedging ("It depends on your needs").
-- Paraphrases competitor headings without adding decision value or differentiation.
-- Forces aggressive sales CTAs onto a pure TOFU informational explainer, or omits clear next steps on a BOFU commercial page.
+## 2. Core Principle & Severity Policy
+Human quality is an **evidence-backed editorial property**, not a conversational trick or an AI-detector score. Classify every defect strictly by actual risk so cosmetic issues never inflate into publish blockers:
 
-## 3. Axis A — Human Editorial Quality (0–4 Internal Diagnostic)
-Score applicable dimensions `0–4` with textual evidence. Mark `N/A` when a dimension does not reasonably apply. Do NOT average into a single score.
+- **`P0` (Hard Block -> `BLOCK`):**
+  - Fabricated first-hand testing, hands-on experience, customer quotes, or expert attribution not backed by `verified-facts.md` or `human-seed.md`.
+  - Material factual falsehood or unsupported high-impact claim creating legal, safety, policy, or deceptive risk.
+  - Leaked confidential customer/internal insight lacking `usage_permission: "public"`.
+- **`P1` (Must Resolve Before Publish Approval -> `REVISE` or `NEEDS_AUTHOR_INPUT`):**
+  - Wrong or materially incomplete search intent / archetype mismatch against the Content Contract.
+  - Unsupported material non-numeric product, scope, or commercial claim requiring correction or source verification.
+  - Misleading comparison or omitted critical buyer limitation/pricing condition.
+  - CRO mismatch that breaks the declared conversion journey on a commercial (`MOFU`/`BOFU`) page (e.g., missing/contradictory CTA or offer).
+- **`P2` (Localized Patch If Worthwhile -> `REVISE`):**
+  - Generic opening/closing filler ("In today's fast-paced digital world...", "It depends on your needs").
+  - Weak specificity, missing useful trade-off, weak GEO answer clarity, avoidable repetition, or competitor-heading paraphrase without differentiation (where no material deception exists).
+  - Overly aggressive sales CTA inserted into a pure `TOFU` educational page.
+- **`P3` (Optional Polish — Never Triggers a Revision Pass Alone):**
+  - Minor stylistic polish, phrasing rhythm, or small readability improvements.
 
+## 3. Axis A — Human Editorial Quality (Diagnostic Criteria)
+Inspect the draft against six qualitative dimensions (mark non-applicable areas silently—do not force defects where none exist):
 1. **Editorial Judgment:** Weighs trade-offs and recommends clearly by buyer/user segment instead of neutral 50/50 summaries.
 2. **Useful Specificity:** Concrete limits, setup realities, scenarios, and edge cases relevant to the ICP.
-3. **Original Contribution (Information Gain):** Adds synthesis, comparison framework, or practitioner framing beyond generic SERP summaries.
-4. **Reader Empathy:** Anticipates real constraints (time, budget, technical friction) and follow-up objections.
-5. **Intellectual Honesty:** Distinguishes verified facts from opinions; discloses scope (`documentation-verified` vs `hands-on tested`), exceptions, and who should NOT choose the option.
-6. **Brand Voice & Readability:** Matches `brand-voice.md` with natural rhythm and zero filler repetition.
-- **Conditional Check — First-hand Experience:** Only require when the reader task genuinely needs hands-on proof (e.g., tool review, case study). Never reward unsupported first-person language; if needed evidence is missing, emit `lane: "human_input"` with `requires_author_input: true` (`NEEDS_AUTHOR_INPUT`).
+3. **Original Contribution (Information Gain):** Adds synthesis, comparison criteria, or practitioner framing beyond paraphrasing SERP competitors (judged against `serp_research` when provided).
+4. **Reader Empathy:** Anticipates real constraints (time, budget, technical friction) and buyer objections.
+5. **Intellectual Honesty:** Distinguishes verified facts from opinions; discloses verification scope (`documentation-verified` vs `hands-on-tested`), exceptions, and who should NOT buy.
+6. **Brand Voice & Readability:** Matches `brand-voice.md` with natural rhythm and zero filler or artificial informality.
+- **Conditional First-Hand Experience Rule:** Require first-hand proof ONLY when the `page_archetype` and claims genuinely demand it (e.g., hands-on tool review or case study). Do NOT require it for documentation-verified product specs or primary-source educational explainers. When genuinely needed but missing, emit `lane: "human_input"`, `requires_author_input: true`.
 
 ## 4. Axis B — GEO Answerability (Guidelines, Not Ranking Laws)
-Inspect 5 practical criteria (do NOT fail a page merely for word count or optional schema):
-1. Does the page answer the questions in `geo_question_set` directly and early where helpful? *(40–60 words is a testable heuristic, not a hard requirement.)*
-2. Are core answers self-contained and unambiguous without requiring readers/models to piece together distant paragraphs?
+Inspect 5 practical criteria (never fail a page merely for word count or optional schema):
+1. Does the page answer `geo_question_set` directly and early where helpful? *(40–60 words is a testable heuristic, not a hard requirement.)*
+2. Are core answers self-contained and unambiguous without forcing readers/models to stitch distant paragraphs together?
 3. Are entity names, product tiers, dates, units, limits, and comparison criteria explicit?
 4. Is source/verification context positioned close to material claims?
-5. Are comparison tables, lists, and Q&A blocks used where they genuinely clarify the answer—and does any JSON-LD strictly match visible content? *(Google requires no special schema.org markup for AI Search features; never enforce `FAQPage` as a mandatory gate.)*
+5. Are HTML tables, lists, and Q&A blocks used where they clarify the answer, and does any JSON-LD strictly match visible content? *(Google requires no special schema.org markup for AI Search features; never enforce `FAQPage` as a mandatory gate.)*
 
-## 5. Axis C — CRO & Commercial Usefulness (Funnel-Aware)
-Inspect 5 criteria against the Content Contract's `funnel_stage`:
-1. Does the content angle and depth match the declared `funnel_stage` (`TOFU` / `MOFU` / `BOFU` / `retention`)?
-2. For commercial (`MOFU`/`BOFU`) pages, are claims supported by approved proof assets, pricing/scope conditions, and honest alternatives?
-3. Are major buyer objections and implementation/switching risks addressed rather than hidden?
-4. Is the `primary_cta` specific, proportionate to the reader's stage, and clear about what happens next?
-5. Does the CTA destination align with the declared `primary_conversion_event` (or is `N/A` properly respected for pure educational pages)?
+## 5. Axis C — Pre-Publish CRO Copy-Fit Review (Not Analytics Proof)
+Judge ONLY copy-level funnel alignment (never claim or infer actual conversion uplift from a declared event name):
+1. Does the angle and depth match the declared `funnel_stage` (`TOFU` / `MOFU` / `BOFU` / `retention`) and `page_archetype`?
+2. For `MOFU`/`BOFU` pages, are commercial claims supported by declared `proof_assets`, transparent scope/pricing conditions, and honest alternatives?
+3. Are `key_objections` and switching/implementation risks addressed openly?
+4. Is `primary_cta` specific, proportionate to the funnel stage, and clear about what happens next?
+5. Does the CTA destination align with `conversion_measurement.destination_url` (or properly respect `N/A` on non-commercial pages)?
 
-## 6. Independent Gate Decision Rules
-- **`BLOCK`:** Any `P0` (fabricated experience/test, material falsehood, leaked confidential insight, severe policy risk).
-- **`NEEDS_AUTHOR_INPUT`:** No `P0` blocks, but fixing a `P1` requires missing founder experience, real proof, or commercial terms.
-- **`REVISE`:** Actionable `P1` (or high-value localized `P2`) issues that can be resolved from existing `verified-facts.md` and `human-seed.md`.
-- **`PASS`:** Zero unresolved `P0`/`P1` issues; minor `P3` polish alone must NOT trigger a revision call.
+## 6. Canonical Gate Decision & Consistency Rules
+- **`BLOCK`** (-> `BLOCKED`): Requires `>= 1` open `P0` issue. Sets `semantic_review_status: "FAIL"`.
+- **`NEEDS_AUTHOR_INPUT`** (-> `WAITING_FOR_AUTHOR_INPUT`): Zero open `P0`, and `>= 1` open `P1` with `requires_author_input: true` (`lane: "human_input"`). Sets `semantic_review_status: "NEEDS_HUMAN_REVIEW"`. Never routes to publish approval.
+- **`REVISE`** (-> `REVISION_REQUIRED`): Zero open `P0`, zero unresolved author-input `P1`, and `>= 1` actionable `P1` or high-value localized `P2` resolvable from existing `verified-facts.md` / `human-seed.md`. Sets `semantic_review_status: "FAIL"` (if `P1` exists) or `"NEEDS_HUMAN_REVIEW"` (if `P2`-only).
+- **`PASS`** (-> `READY_FOR_HUMAN_APPROVAL`): Zero open `P0`/`P1` issues and zero blocking `P2` issues (`P3`-only optional notes allowed). Sets `semantic_review_status: "PASS"`.

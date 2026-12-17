@@ -1,32 +1,62 @@
-# Content Contract — Complete before running the LLM Writer.
-# Required core fields (8): brand_slug, primary_topic, search_intent, funnel_stage,
-# reader_job, primary_cta, primary_conversion_event, author.
-# Use explicit "N/A (reason)" for non-commercial fields rather than leaving assumptions implicit.
+# Content Contract (v2.1) — Complete before running the LLM Writer.
+# Core required fields: brand_slug, page_archetype, target_url, primary_topic,
+# search_intent, funnel_stage, reader_job, primary_cta, author.
+# Use explicit "N/A (reason)" for non-applicable fields rather than leaving implicit gaps.
 
-# --- Core Required Fields ---
-brand_slug: "example-brand"
-primary_topic: "target query or core topic"
-search_intent: "commercial"          # informational | commercial | transactional | navigational | mixed
-funnel_stage: "BOFU"                 # TOFU | MOFU | BOFU | retention
-reader_job: "Specific decision or task the reader must complete after reading"
-primary_cta: "Specific next step + destination URL (or N/A for pure TOFU explainer)"
-primary_conversion_event: "generate_lead"  # e.g., generate_lead | book_demo | click_to_call | N/A
-author: "Verified Named Author"      # Must match brand-kit.json entity_profile
-
-# --- Grounding, GEO & CRO Context (Fill when applicable) ---
+# --- 1. Core Identity & Archetype Lock ---
 content_id: "brand-topic-001"
-canonical_target: "https://example.com/target-slug/"
-locale: "en-US"                      # e.g., vi-VN | en-US
+brand_slug: "example-brand"
+locale: "en-US"                       # e.g., vi-VN | en-US
+page_archetype: "comparison"          # landing_page | educational_article | comparison | product_service_detail
+target_url: "https://example.com/target-slug/"
+primary_topic: "target query or core topic"
+search_intent: "commercial"           # informational | commercial | transactional | navigational | mixed
+funnel_stage: "BOFU"                  # TOFU | MOFU | BOFU | retention
+reader_job: "Specific decision or task the reader must complete after reading"
+page_goal: "Concrete outcome this page must enable for the target buyer"
 audience_segment: "Specific ICP / buyer profile"
+author: "Verified Named Author"       # Must match brand-kit.json entity_profile
+
+# --- 2. Grounding, Evidence & Provenance ---
 verification_scope: "documentation-verified"  # documentation-verified | hands-on-tested | hybrid
-proof_assets:
-  - "verified-facts.md"
-  - "human-seed.md (if available)"
-key_objections:
-  - "Main buyer hesitation, hidden setup cost, or limitation to address honestly"
+# Leave empty [] unless real verified assets exist. Never use placeholder paths.
+# Each entry must declare: path_or_id, asset_type, verification_status, usage_permission.
+proof_assets: []
+# Example real entry:
+#   - path_or_id: "memory/knowledge/example-brand/verified-facts.md#FACT-01"
+#     asset_type: "vendor_documentation"  # vendor_documentation | human_seed | hands_on_test | customer_case
+#     verification_status: "verified"     # verified | reviewed | unverified
+#     usage_permission: "public"          # public | anonymized | internal_only
+
+# --- 3. SERP Research & Differentiation (Or explicit "N/A (reason)" for refresh-only tasks) ---
+serp_research:
+  status: "captured"                  # captured | N/A (reason)
+  captured_at: "YYYY-MM-DDTHH:MM:SS+07:00"
+  competitor_sources: []
+  # Example entry:
+  #   - url: "https://competitor.example/page/"
+  #     title: "Competitor page title"
+  #     observed_gap: "Concrete buyer question or constraint this source misses"
+  differentiation_claim: "Verified reader value this page adds beyond existing SERP results"
+
+# --- 4. GEO & Structure Inputs ---
 geo_question_set:
-  - "Primary buying/evaluation question the page must answer directly"
+  - "Primary buying or evaluation question the page must answer directly"
 comparison_axes:
   - "Concrete criteria (e.g., pricing cap, setup effort, best-fit team size)"
-internal_link_targets:
-  - "/related-pillar-or-spoke/"
+key_objections:
+  - "Main buyer hesitation, hidden setup cost, or limitation to disclose honestly"
+internal_link_targets: []
+
+# --- 5. Pre-Publish CRO Copy Target & Post-Publish Conversion Measurement ---
+primary_cta: "Specific next step + destination URL (or N/A for pure TOFU explainer)"
+# Pre-publish reviewer checks CTA/offer copy fit only; post-publish metrics require verified analytics.
+conversion_measurement:
+  platform: "GA4"                     # GA4 | CRM | N/A
+  event_name: "generate_lead"         # e.g., generate_lead | book_demo | click_to_call | N/A
+  implementation_status: "unknown"    # verified | not_implemented | unknown | N/A
+  trigger_definition: "Successful form submit, not button click"
+  destination_url: "https://example.com/contact/"
+  baseline_window: "NOT_MEASURED"     # e.g., 2026-11-01/2026-11-30 or NOT_MEASURED
+  baseline_metric: "NOT_MEASURED"     # e.g., lead_submit_rate or NOT_MEASURED
+  data_source: "NOT_MEASURED"         # e.g., GA4 + CRM or NOT_MEASURED

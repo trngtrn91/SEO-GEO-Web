@@ -1,25 +1,52 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "SEO AIOS Unified Lite Issue Contract",
-  "description": "Normalized output for the 1-pass Editorial + GEO + CRO reviewer and Python lane routing.",
+  "title": "SEO AIOS Unified Lite Issue Contract (v2.1)",
+  "description": "Version-bound, anchor-verified normalized issue schema for the 1-pass Editorial + GEO + CRO reviewer and orchestrator lane routing. Cross-field rules: BLOCK requires >=1 open P0; NEEDS_AUTHOR_INPUT requires >=1 open P1 with requires_author_input=true; PASS requires 0 open P0/P1.",
   "type": "object",
-  "required": ["draft_path", "gate_decision", "issues"],
+  "additionalProperties": false,
+  "required": [
+    "draft_path",
+    "draft_sha256",
+    "gate_decision",
+    "semantic_review_status",
+    "issues"
+  ],
   "properties": {
-    "draft_path": { "type": "string" },
+    "draft_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "draft_sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$",
+      "description": "Exact SHA-256 hex digest of the audited draft content; patches must reject stale hashes."
+    },
+    "contract_sha256": {
+      "type": ["string", "null"],
+      "description": "Optional SHA-256 hex digest or version ID of the Content Contract used during review."
+    },
     "gate_decision": {
       "type": "string",
-      "enum": ["PASS", "REVISE", "NEEDS_AUTHOR_INPUT", "BLOCK"]
+      "enum": ["PASS", "REVISE", "NEEDS_AUTHOR_INPUT", "BLOCK"],
+      "description": "Maps 1:1 to workflow states: PASS->READY_FOR_HUMAN_APPROVAL, REVISE->REVISION_REQUIRED, NEEDS_AUTHOR_INPUT->WAITING_FOR_AUTHOR_INPUT, BLOCK->BLOCKED."
+    },
+    "semantic_review_status": {
+      "type": "string",
+      "enum": ["PASS", "FAIL", "NEEDS_HUMAN_REVIEW"],
+      "description": "Independent semantic assessment status; never inferred by Python deterministic scripts."
     },
     "issues": {
       "type": "array",
       "items": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
           "issue_id",
           "lane",
           "dimension",
           "severity",
           "section",
+          "anchor_quote",
           "problem",
           "evidence",
           "recommended_action",
@@ -28,12 +55,13 @@
         "properties": {
           "issue_id": {
             "type": "string",
-            "description": "Stable ID, e.g., ED-001, GEO-001, CRO-001"
+            "pattern": "^(ED|GEO|CRO|TECH|PY)-[0-9]{3}$",
+            "description": "Stable ID, e.g., ED-001, GEO-001, CRO-001."
           },
           "lane": {
             "type": "string",
             "enum": ["deterministic_python", "llm_judgment", "human_input", "measurement_data"],
-            "description": "Owner lane; prevents routing Python or missing-human-truth issues back to an LLM writer"
+            "description": "LLM Reviewer may emit ONLY llm_judgment or human_input. deterministic_python and measurement_data are populated exclusively by scripts/analytics imports."
           },
           "dimension": {
             "type": "string",
@@ -42,23 +70,34 @@
           "severity": {
             "type": "string",
             "enum": ["P0", "P1", "P2", "P3"],
-            "description": "P0=block immediately; P1=must fix or get human exception; P2=localized patch if worthwhile; P3=optional polish (never triggers revision alone)"
+            "description": "P0=hard block; P1=must resolve before READY_FOR_HUMAN_APPROVAL (no silent waiver); P2=localized patch if worthwhile; P3=optional polish (never triggers revision alone)."
           },
           "section": {
             "type": "string",
-            "description": "Exact H2/H3 heading or paragraph reference"
+            "description": "Exact H2/H3 heading or structural block name."
+          },
+          "anchor_quote": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact verbatim text copied from the draft to bind localized patching."
+          },
+          "anchor_occurrence": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "description": "1-based occurrence index if anchor_quote appears more than once in the draft."
           },
           "problem": {
             "type": "string",
-            "description": "Specific defect, never vague advice"
+            "description": "Specific defect; vague advice like 'make it more human' is invalid."
           },
           "evidence": {
             "type": "string",
-            "description": "Quoted passage from draft or concrete mismatch with verified-facts.md / Content Contract"
+            "description": "Concrete rationale citing draft text, verified-facts.md, or Content Contract mismatch."
           },
           "recommended_action": {
             "type": "string",
-            "description": "Concrete localized edit or exact question for the author"
+            "description": "Concrete localized patch instruction or exact question for the author."
           },
           "requires_author_input": {
             "type": "boolean"
@@ -74,7 +113,10 @@
   },
   "example": {
     "draft_path": "data/brands/example/drafts/tool-review.md",
-    "gate_decision": "REVISE",
+    "draft_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "contract_sha256": null,
+    "gate_decision": "BLOCK",
+    "semantic_review_status": "FAIL",
     "issues": [
       {
         "issue_id": "ED-001",
@@ -82,9 +124,11 @@
         "dimension": "editorial",
         "severity": "P0",
         "section": "Hands-On Verdict",
-        "problem": "Claims hands-on email volume testing not present in verified-facts.md or human-seed.md.",
-        "evidence": "\"After sending 10,000 cold emails through the tool, we saw...\"",
-        "recommended_action": "Remove unsupported test claim and disclose documentation-verified scope, or supply a real test log.",
+        "anchor_quote": "After sending 10,000 cold emails through the tool, we saw a 4.2% reply rate.",
+        "anchor_occurrence": 1,
+        "problem": "Fabricates hands-on email testing not present in verified-facts.md or human-seed.md.",
+        "evidence": "Content Contract declares verification_scope=documentation-verified and proof_assets=[].",
+        "recommended_action": "Remove the unsupported test sentence and disclose documentation-verified scope, or collect a real test log before rerunning.",
         "requires_author_input": true,
         "status": "needs_author_input"
       },
@@ -94,9 +138,11 @@
         "dimension": "cro",
         "severity": "P1",
         "section": "Pricing Comparison",
-        "problem": "BOFU comparison ends with generic advice and omits segment fit and next-step CTA.",
-        "evidence": "\"Pick whichever plan works best for your team.\"",
-        "recommended_action": "State clear team-size fit using verified plan limits and link to the declared primary CTA.",
+        "anchor_quote": "Pick whichever plan works best for your team.",
+        "anchor_occurrence": 1,
+        "problem": "BOFU comparison omits clear segment recommendation and declared primary CTA.",
+        "evidence": "Content Contract sets funnel_stage=BOFU and requires team-size fit guidance.",
+        "recommended_action": "Replace with explicit Starter vs. Pro fit criteria using verified plan limits and link to the declared primary_cta.",
         "requires_author_input": false,
         "status": "open"
       }
