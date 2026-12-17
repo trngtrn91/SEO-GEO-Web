@@ -1,0 +1,32 @@
+# Content Contract — Complete before running the LLM Writer.
+# Required core fields (8): brand_slug, primary_topic, search_intent, funnel_stage,
+# reader_job, primary_cta, primary_conversion_event, author.
+# Use explicit "N/A (reason)" for non-commercial fields rather than leaving assumptions implicit.
+
+# --- Core Required Fields ---
+brand_slug: "example-brand"
+primary_topic: "target query or core topic"
+search_intent: "commercial"          # informational | commercial | transactional | navigational | mixed
+funnel_stage: "BOFU"                 # TOFU | MOFU | BOFU | retention
+reader_job: "Specific decision or task the reader must complete after reading"
+primary_cta: "Specific next step + destination URL (or N/A for pure TOFU explainer)"
+primary_conversion_event: "generate_lead"  # e.g., generate_lead | book_demo | click_to_call | N/A
+author: "Verified Named Author"      # Must match brand-kit.json entity_profile
+
+# --- Grounding, GEO & CRO Context (Fill when applicable) ---
+content_id: "brand-topic-001"
+canonical_target: "https://example.com/target-slug/"
+locale: "en-US"                      # e.g., vi-VN | en-US
+audience_segment: "Specific ICP / buyer profile"
+verification_scope: "documentation-verified"  # documentation-verified | hands-on-tested | hybrid
+proof_assets:
+  - "verified-facts.md"
+  - "human-seed.md (if available)"
+key_objections:
+  - "Main buyer hesitation, hidden setup cost, or limitation to address honestly"
+geo_question_set:
+  - "Primary buying/evaluation question the page must answer directly"
+comparison_axes:
+  - "Concrete criteria (e.g., pricing cap, setup effort, best-fit team size)"
+internal_link_targets:
+  - "/related-pillar-or-spoke/"
